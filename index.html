@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#102326" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta
+      name="description"
+      content="A quiet, swipeable mountain lobby for a Murim cultivation game."
+    />
+    <title>Cloud Veil Sect — Cultivation Lobby</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <div
+        id="game"
+        class="game-surface"
+        role="region"
+        aria-label="Cloud Veil Sect landscape lobby. Drag horizontally to explore the mountain grounds."
+        aria-describedby="map-help"
+      ></div>
+
+      <div class="realm-caption" aria-hidden="true">
+        <span class="realm-kicker">CULTIVATION LOBBY</span>
+        <h1>Cloud Veil Sect</h1>
+        <span class="realm-divider"></span>
+      </div>
+
+      <p id="swipe-hint" class="swipe-hint" aria-hidden="true">SWIPE TO EXPLORE</p>
+
+      <div class="safe-rail safe-rail--top" aria-hidden="true"></div>
+      <div class="safe-rail safe-rail--bottom" aria-hidden="true"></div>
+
+      <p id="map-help" class="screen-reader-only">
+        Swipe or drag left and right to survey the Cloud Veil Sect grounds. The map keeps its position when you release it.
+      </p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

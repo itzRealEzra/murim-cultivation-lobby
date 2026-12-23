@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.playwright-cli/
+mobile-lobby.png
+iphone-portrait.png
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

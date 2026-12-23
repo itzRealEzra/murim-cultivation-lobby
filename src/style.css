@@ -1,0 +1,171 @@
+:root {
+  color-scheme: dark;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #102326;
+  color: #f1eddf;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #102326;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(ellipse 72% 42% at 72% 31%, rgba(250, 222, 179, 0.66) 0%, rgba(231, 218, 187, 0.24) 34%, transparent 72%),
+    linear-gradient(180deg, #738f91 0%, #a9b6aa 31%, #819b94 58%, #375b58 100%);
+}
+
+.game-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.game-surface canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.realm-caption {
+  position: absolute;
+  z-index: 2;
+  top: clamp(96px, 15vh, 154px);
+  top: clamp(96px, 15dvh, 154px);
+  left: max(26px, calc(env(safe-area-inset-left, 0px) + 26px));
+  pointer-events: none;
+  color: rgba(248, 244, 228, 0.94);
+  text-shadow: 0 2px 18px rgba(14, 31, 34, 0.34);
+}
+
+.realm-kicker {
+  display: block;
+  margin-left: 2px;
+  color: rgba(247, 238, 211, 0.76);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.29em;
+}
+
+.realm-caption h1 {
+  margin: 12px 0 0;
+  font-size: clamp(28px, 7.2vw, 42px);
+  font-weight: 400;
+  letter-spacing: 0.045em;
+  line-height: 1.06;
+}
+
+.realm-divider {
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 17px 0 0 2px;
+  background: rgba(249, 241, 218, 0.56);
+}
+
+.swipe-hint {
+  position: absolute;
+  z-index: 2;
+  right: max(24px, calc(env(safe-area-inset-right, 0px) + 24px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 62px);
+  margin: 0;
+  color: rgba(247, 241, 222, 0.82);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-shadow: 0 1px 12px rgba(8, 24, 26, 0.38);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+
+.swipe-hint.is-hidden {
+  opacity: 0;
+}
+
+.safe-rail {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.safe-rail--top {
+  top: 0;
+  height: calc(env(safe-area-inset-top, 0px) + 16px);
+  background: linear-gradient(180deg, rgba(12, 25, 28, 0.22), rgba(12, 25, 28, 0));
+}
+
+.safe-rail--bottom {
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  background: linear-gradient(0deg, rgba(12, 25, 28, 0.2), rgba(12, 25, 28, 0));
+}
+
+.screen-reader-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  .realm-caption {
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
+  }
+
+  .swipe-hint {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
+  }
+}
