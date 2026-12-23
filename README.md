@@ -2,6 +2,8 @@
 
 A phone-first HTML5 lobby built with Phaser 4 and TypeScript. The mountain scene is assembled from three separate transparent landscape layers and rendered with distinct parallax speeds. Horizontal swipes stop exactly where the player releases and the map position is saved locally.
 
+Soft cloud wisps and a small bird flock add low-cost ambient motion. They pause when the page is hidden and remain still when the device requests reduced motion. The map also includes three sealed, noninteractive foundation sites as placeholders for the Spirit Herb Garden, Sword Hall, and Alchemy Pavilion systems.
+
 ## Run locally
 
 ```sh
@@ -22,6 +24,8 @@ npm run preview
 - The map does not ease, snap, or recenter after release.
 - Its relative position is restored from local browser storage.
 - The map is designed for portrait phone screens and adapts to viewport resizing.
+- Desktop pointers show a grab cursor; the top and bottom safe rails stay visually clear.
+- Sealed structure sites are map markers only and do not open or accept input yet.
 
 ## Landscape layers
 
