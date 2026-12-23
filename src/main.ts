@@ -1,7 +1,6 @@
 import Phaser from "phaser";
 import farRidgeUrl from "./assets/far-ridge.webp";
 import midForestUrl from "./assets/mid-forest.webp";
-import foregroundTerraceUrl from "./assets/foreground-terrace.webp";
 import "./style.css";
 
 const savedPanKey = "cloud-veil-lobby-pan-v1";
@@ -114,7 +113,6 @@ class LobbyScene extends Phaser.Scene {
   preload(): void {
     this.load.image("far-ridge", farRidgeUrl);
     this.load.image("mid-forest", midForestUrl);
-    this.load.image("foreground-terrace", foregroundTerraceUrl);
   }
 
   create(): void {
@@ -126,9 +124,6 @@ class LobbyScene extends Phaser.Scene {
 
     const midForest = this.add.image(0, 0, "mid-forest").setOrigin(0, 1);
     this.layers.push({ image: midForest, factor: 0.48 });
-
-    const foregroundTerrace = this.add.image(0, 0, "foreground-terrace").setOrigin(0, 1);
-    this.layers.push({ image: foregroundTerrace, factor: 1 });
 
     this.createClouds();
     this.createBirdFlock();
@@ -234,7 +229,7 @@ class LobbyScene extends Phaser.Scene {
   private layoutLayers = (): void => {
     const width = this.scale.width;
     const height = this.scale.height;
-    if (width <= 0 || height <= 0 || this.layers.length !== 3) return;
+    if (width <= 0 || height <= 0 || this.layers.length !== 2) return;
 
     const worldWidth = width * 3.6;
     const worldHeight = worldWidth / landscapeRatio;

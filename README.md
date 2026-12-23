@@ -1,6 +1,6 @@
 # Cloud Veil Sect lobby
 
-A phone-first HTML5 lobby built with Phaser 4 and TypeScript. The mountain scene is assembled from three separate transparent landscape layers and rendered with distinct parallax speeds. Horizontal swipes stop exactly where the player releases and the map position is saved locally.
+A phone-first HTML5 lobby built with Phaser 4 and TypeScript. The mountain scene is assembled from two separate transparent mountain layers and rendered with distinct parallax speeds. Horizontal swipes stop exactly where the player releases and the map position is saved locally.
 
 Soft cloud wisps and a small bird flock add low-cost ambient motion. They pause when the page is hidden and remain still when the device requests reduced motion. The middle landscape now carries three painted cultivation complexes on separate mountain summits; they are scenic art and do not open or accept input yet.
 
@@ -31,9 +31,8 @@ npm run preview
 
 - `src/assets/far-ridge.webp` — towering cloud-sea peaks, 0.16 parallax factor.
 - `src/assets/mid-forest.webp` — pine-covered sacred peaks with summit sect architecture, 0.48 parallax factor.
-- `src/assets/foreground-terrace.webp` — nearest terrace and pines, 1.0 parallax factor.
 
-The transparent PNG source renders are kept beside the WebP runtime copies for future art edits. The runtime WebP layers total about 0.8 MB; their source PNGs total about 4.7 MB.
+The transparent PNG source renders are kept beside the WebP runtime copies for future art edits. The two active WebP layers total about 0.5 MB. The original terrace source remains in `src/assets` but is no longer loaded by the lobby.
 
 ## GitHub Pages
 
