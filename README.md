@@ -2,7 +2,7 @@
 
 A phone-first HTML5 lobby built with Phaser 4 and TypeScript. The mountain scene is assembled from three separate transparent landscape layers and rendered with distinct parallax speeds. Horizontal swipes stop exactly where the player releases and the map position is saved locally.
 
-Soft cloud wisps and a small bird flock add low-cost ambient motion. They pause when the page is hidden and remain still when the device requests reduced motion. Three muted, noninteractive structure silhouettes sit at staggered depths behind the foreground as placeholders for the Spirit Herb Garden, Sword Hall, and Alchemy Pavilion systems.
+Soft cloud wisps and a small bird flock add low-cost ambient motion. They pause when the page is hidden and remain still when the device requests reduced motion. The middle landscape now carries three painted cultivation complexes on separate mountain summits; they are scenic art and do not open or accept input yet.
 
 ## Run locally
 
@@ -25,15 +25,15 @@ npm run preview
 - Its relative position is restored from local browser storage.
 - The map is designed for portrait phone screens and adapts to viewport resizing.
 - Desktop pointers show a grab cursor; the top and bottom safe rails stay visually clear.
-- Structure silhouettes are placeholders only and do not open or accept input yet.
+- Sect architecture is integrated into summit rock shelves and does not open or accept input yet.
 
 ## Landscape layers
 
-- `src/assets/far-ridge.webp` — distant mountains, 0.16 parallax factor.
-- `src/assets/mid-forest.webp` — pine ridges, 0.48 parallax factor.
+- `src/assets/far-ridge.webp` — towering cloud-sea peaks, 0.16 parallax factor.
+- `src/assets/mid-forest.webp` — pine-covered sacred peaks with summit sect architecture, 0.48 parallax factor.
 - `src/assets/foreground-terrace.webp` — nearest terrace and pines, 1.0 parallax factor.
 
-The original transparent PNG renders are kept beside the WebP runtime copies for future art edits. The WebP files total about 0.5 MB, down from 3.4 MB of PNG downloads.
+The transparent PNG source renders are kept beside the WebP runtime copies for future art edits. The runtime WebP layers total about 0.8 MB; their source PNGs total about 4.7 MB.
 
 ## GitHub Pages
 
