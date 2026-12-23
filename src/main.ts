@@ -25,17 +25,139 @@ type AmbientCloud = {
 
 type StructureSite = {
   container: Phaser.GameObjects.Container;
+  visual: Phaser.GameObjects.Container;
+  label: Phaser.GameObjects.Text;
   worldXRatio: number;
+  screenYRatio: number;
+  factor: number;
+  scale: number;
 };
 
-const futureStructures = [
-  { name: "SPIRIT HERB GARDEN", worldXRatio: 1.2 },
-  { name: "SWORD HALL", worldXRatio: 2.2 },
-  { name: "ALCHEMY PAVILION", worldXRatio: 3.2 },
-] as const;
+type StructureLayer = "far" | "middle";
+
+type StructureKind = "garden" | "hall" | "pavilion";
+
+type StructureDefinition = {
+  name: string;
+  kind: StructureKind;
+  layer: StructureLayer;
+  worldXRatio: number;
+  screenYRatio: number;
+  scale: number;
+  opacity: number;
+};
+
+const futureStructures: readonly StructureDefinition[] = [
+  {
+    name: "SWORD HALL",
+    kind: "hall",
+    layer: "far",
+    worldXRatio: 0.9,
+    screenYRatio: 0.63,
+    scale: 0.52,
+    opacity: 0.42,
+  },
+  {
+    name: "SPIRIT HERB GARDEN",
+    kind: "garden",
+    layer: "middle",
+    worldXRatio: 0.95,
+    screenYRatio: 0.73,
+    scale: 0.62,
+    opacity: 0.5,
+  },
+  {
+    name: "ALCHEMY PAVILION",
+    kind: "pavilion",
+    layer: "middle",
+    worldXRatio: 1.55,
+    screenYRatio: 0.74,
+    scale: 0.58,
+    opacity: 0.46,
+  },
+];
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
+}
+
+function fillPolygon(graphics: Phaser.GameObjects.Graphics, points: readonly (readonly [number, number])[]): void {
+  const first = points[0];
+  if (!first) return;
+
+  graphics.beginPath();
+  graphics.moveTo(first[0], first[1]);
+  for (const [x, y] of points.slice(1)) graphics.lineTo(x, y);
+  graphics.closePath();
+  graphics.fillPath();
+}
+
+function drawPagodaRoof(graphics: Phaser.GameObjects.Graphics, y: number, halfWidth: number): void {
+  fillPolygon(graphics, [
+    [-halfWidth, y],
+    [-halfWidth + 7, y - 1],
+    [-halfWidth * 0.58, y - 7],
+    [0, y - 13],
+    [halfWidth * 0.58, y - 7],
+    [halfWidth - 7, y - 1],
+    [halfWidth, y],
+    [halfWidth - 5, y + 2],
+    [halfWidth * 0.43, y - 3],
+    [0, y - 8],
+    [-halfWidth * 0.43, y - 3],
+    [-halfWidth + 5, y + 2],
+  ]);
+}
+
+function drawStructurePlaceholder(graphics: Phaser.GameObjects.Graphics, kind: StructureKind): void {
+  graphics.fillStyle(0x1b3334, 0.95);
+  graphics.fillEllipse(0, 0, 94, 18);
+  graphics.lineStyle(1.4, 0xcfc39f, 0.52);
+  graphics.strokeEllipse(0, 0, 84, 14);
+
+  if (kind === "garden") {
+    graphics.fillStyle(0x31514b, 0.92);
+    graphics.fillRect(-31, -25, 62, 23);
+    graphics.fillRect(-20, -41, 40, 16);
+    graphics.fillStyle(0x1d3a3a, 1);
+    drawPagodaRoof(graphics, -25, 37);
+    drawPagodaRoof(graphics, -41, 25);
+    graphics.lineStyle(1.2, 0xd5cba9, 0.55);
+    graphics.lineBetween(-24, -18, -24, -4);
+    graphics.lineBetween(24, -18, 24, -4);
+    graphics.fillStyle(0x7c977b, 0.9);
+    graphics.fillEllipse(-15, -8, 9, 7);
+    graphics.fillEllipse(0, -10, 9, 8);
+    graphics.fillEllipse(15, -8, 9, 7);
+    return;
+  }
+
+  if (kind === "hall") {
+    graphics.fillStyle(0x294542, 0.96);
+    graphics.fillRect(-21, -42, 42, 42);
+    graphics.fillRect(-12, -61, 24, 19);
+    drawPagodaRoof(graphics, -42, 42);
+    drawPagodaRoof(graphics, -61, 31);
+    graphics.fillStyle(0x182f31, 1);
+    drawPagodaRoof(graphics, -72, 21);
+    graphics.lineStyle(1.2, 0xd4c8a4, 0.56);
+    graphics.lineBetween(-12, -31, -12, -5);
+    graphics.lineBetween(0, -31, 0, -5);
+    graphics.lineBetween(12, -31, 12, -5);
+    return;
+  }
+
+  graphics.fillStyle(0x2a4946, 0.95);
+  graphics.fillRect(-18, -35, 36, 35);
+  graphics.fillRect(-10, -53, 20, 18);
+  drawPagodaRoof(graphics, -35, 37);
+  drawPagodaRoof(graphics, -53, 27);
+  graphics.fillStyle(0x1b3537, 1);
+  graphics.fillRect(-3, -68, 6, 15);
+  graphics.fillCircle(0, -70, 4);
+  graphics.lineStyle(1.1, 0xd3c6a0, 0.48);
+  graphics.lineBetween(-10, -26, -10, -5);
+  graphics.lineBetween(10, -26, 10, -5);
 }
 
 function createCloudTexture(scene: Phaser.Scene): void {
@@ -133,15 +255,19 @@ class LobbyScene extends Phaser.Scene {
     createCloudTexture(this);
     this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    this.layers.push(
-      { image: this.add.image(0, 0, "far-ridge").setOrigin(0, 1), factor: 0.16 },
-      { image: this.add.image(0, 0, "mid-forest").setOrigin(0, 1), factor: 0.48 },
-      { image: this.add.image(0, 0, "foreground-terrace").setOrigin(0, 1), factor: 1 },
-    );
+    const farRidge = this.add.image(0, 0, "far-ridge").setOrigin(0, 1);
+    this.layers.push({ image: farRidge, factor: 0.16 });
+    this.createStructurePlaceholders("far");
+
+    const midForest = this.add.image(0, 0, "mid-forest").setOrigin(0, 1);
+    this.layers.push({ image: midForest, factor: 0.48 });
+    this.createStructurePlaceholders("middle");
+
+    const foregroundTerrace = this.add.image(0, 0, "foreground-terrace").setOrigin(0, 1);
+    this.layers.push({ image: foregroundTerrace, factor: 1 });
 
     this.createClouds();
     this.createBirdFlock();
-    this.createStructurePlaceholders();
 
     this.hint = document.querySelector("#swipe-hint");
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.beginDrag, this);
@@ -170,7 +296,7 @@ class LobbyScene extends Phaser.Scene {
 
     const width = this.scale.width;
     for (const site of this.structureSites) {
-      site.container.setX(width * site.worldXRatio - this.pan);
+      site.container.setX(width * site.worldXRatio - this.pan * site.factor);
     }
 
     if (this.reduceMotion || document.visibilityState === "hidden") return;
@@ -234,47 +360,40 @@ class LobbyScene extends Phaser.Scene {
     this.birdFlock = flock;
   }
 
-  private createStructurePlaceholders(): void {
+  private createStructurePlaceholders(layer: StructureLayer): void {
     for (const definition of futureStructures) {
-      const foundation = this.add.graphics();
-      foundation.fillStyle(0x172c2d, 0.46);
-      foundation.fillEllipse(0, 0, 84, 24);
-      foundation.lineStyle(1.2, 0xe0d2a8, 0.67);
-      foundation.strokeEllipse(0, 0, 76, 19);
-      foundation.lineStyle(1, 0xd8c695, 0.3);
-      foundation.strokeEllipse(0, 0, 55, 13);
-      foundation.lineBetween(-38, 0, -29, 0);
-      foundation.lineBetween(29, 0, 38, 0);
-      foundation.fillStyle(0xe0d2a8, 0.72);
-      foundation.fillCircle(0, -1, 3);
+      if (definition.layer !== layer) continue;
 
-      const name = this.add.text(0, -34, definition.name, {
-        color: "#f2eddc",
-        fontFamily: "Arial, sans-serif",
-        fontSize: 9,
+      const silhouette = this.add.graphics();
+      drawStructurePlaceholder(silhouette, definition.kind);
+
+      const visual = this.add.container(0, 0, [silhouette]);
+      visual.setAlpha(definition.opacity);
+
+      const label = this.add.text(0, 11, definition.name, {
+        color: "#d6ddcf",
+        fontFamily: "Georgia, serif",
+        fontSize: 8,
         fontStyle: "bold",
-        letterSpacing: 1.1,
-        stroke: "#243b3b",
-        strokeThickness: 3,
-      }).setOrigin(0.5, 1);
+        letterSpacing: 0.65,
+        stroke: "#203536",
+        strokeThickness: 2,
+      }).setOrigin(0.5, 0).setAlpha(definition.opacity * 1.25);
 
-      const status = this.add.text(0, -20, "SEALED SITE", {
-        color: "#e4d3a1",
-        fontFamily: "Arial, sans-serif",
-        fontSize: 7,
-        fontStyle: "bold",
-        letterSpacing: 1.2,
-        stroke: "#243b3b",
-        strokeThickness: 3,
-      }).setOrigin(0.5, 1);
-
-      const container = this.add.container(0, 0);
-      container.add([foundation, name, status]);
-      this.structureSites.push({ container, worldXRatio: definition.worldXRatio });
+      const container = this.add.container(0, 0, [visual, label]);
+      this.structureSites.push({
+        container,
+        visual,
+        label,
+        worldXRatio: definition.worldXRatio,
+        screenYRatio: definition.screenYRatio,
+        factor: layer === "far" ? 0.16 : 0.48,
+        scale: definition.scale,
+      });
     }
   }
 
-  private layoutAmbient(width: number, height: number, worldHeight: number): void {
+  private layoutAmbient(width: number, height: number): void {
     for (const cloud of this.clouds) {
       const cloudWidth = width * cloud.widthRatio;
       cloud.image
@@ -284,11 +403,15 @@ class LobbyScene extends Phaser.Scene {
 
     this.birdFlock?.setPosition(width * 0.68 - this.pan * 0.16, height * 0.34);
 
-    const markerScale = clamp(width / 390, 0.82, 1.18);
+    const markerScale = clamp(width / 390, 0.82, 1.5);
     for (const site of this.structureSites) {
       site.container
-        .setPosition(width * site.worldXRatio - this.pan, height - worldHeight * 0.2)
-        .setScale(markerScale);
+        .setPosition(
+          width * site.worldXRatio - this.pan * site.factor,
+          height * site.screenYRatio,
+        );
+      site.visual.setScale(site.scale * markerScale);
+      site.label.setPosition(0, 10 * markerScale).setScale(markerScale);
     }
   }
 
@@ -307,7 +430,7 @@ class LobbyScene extends Phaser.Scene {
       layer.image.setY(height);
     }
 
-    this.layoutAmbient(width, height, worldHeight);
+    this.layoutAmbient(width, height);
   }
 
   private beginDrag(pointer: Phaser.Input.Pointer): void {
