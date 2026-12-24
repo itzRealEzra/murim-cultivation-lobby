@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#102326" />
+    <meta name="theme-color" content="#e3ddcf" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta
       name="description"
@@ -20,7 +20,8 @@
         id="game"
         class="game-surface"
         role="region"
-        aria-label="Cloud Veil Sect landscape lobby. Swipe or drag horizontally to explore the mountain grounds."
+        tabindex="-1"
+        aria-label="Cloud Veil Sect landscape lobby. Swipe or drag to explore the layered mountain scene, or tap a site for details."
         aria-describedby="map-help structure-help"
       ></div>
 
@@ -32,6 +33,29 @@
 
       <p id="swipe-hint" class="swipe-hint" aria-hidden="true">SWIPE TO EXPLORE</p>
 
+      <aside
+        id="structure-panel"
+        class="structure-panel"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="structure-panel-title"
+        aria-describedby="structure-panel-description"
+        hidden
+      >
+        <button id="structure-panel-close" class="structure-panel__close" type="button" aria-label="Close site details">×</button>
+        <p class="structure-panel__kicker">MOUNTAIN SITE</p>
+        <h2 id="structure-panel-title"></h2>
+        <p id="structure-panel-description" class="structure-panel__description" aria-live="polite"></p>
+        <p class="structure-panel__status">SITE PREVIEW</p>
+      </aside>
+
+      <nav class="structure-access screen-reader-only" aria-label="Mountain structures">
+        <button type="button" data-structure-id="windward-hall">Open Windward Hall details</button>
+        <button type="button" data-structure-id="cloudstep-pavilion">Open Cloudstep Pavilion details</button>
+        <button type="button" data-structure-id="central-sect-palace">Open Cloud Veil Palace details</button>
+        <button type="button" data-structure-id="azure-peak-shrine">Open Azure Peak Shrine details</button>
+      </nav>
+
       <div class="safe-rail safe-rail--top" aria-hidden="true"></div>
       <div class="safe-rail safe-rail--bottom" aria-hidden="true"></div>
 
@@ -39,7 +63,7 @@
         Swipe or drag left and right to survey the Cloud Veil Sect grounds. The map keeps its position when you release it. Ambient clouds and birds move gently; reduced-motion settings keep them still.
       </p>
       <p id="structure-help" class="screen-reader-only">
-        Three cultivation complexes perch on separate mountain summits. They are scenic background art and do not open or accept input yet.
+        Four mountain sites have tap areas that follow their depth layers. Tap or select a site to open its details.
       </p>
     </main>
     <script type="module" src="/src/main.ts"></script>

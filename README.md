@@ -1,8 +1,8 @@
 # Cloud Veil Sect lobby
 
-A phone-first HTML5 lobby built with Phaser 4 and TypeScript. The mountain scene is assembled from two separate transparent mountain layers and rendered with distinct parallax speeds. Horizontal swipes stop exactly where the player releases and the map position is saved locally.
+A phone-first HTML5 lobby built with Phaser 4 and TypeScript. It uses the supplied 8000 × 3428 landscape as the source for three pixel-preserving depth layers, with four tap targets registered over the painted structures. The map responds directly to horizontal swipes, never eases or snaps after release, and restores its position from local storage.
 
-Soft cloud wisps and a small bird flock add low-cost ambient motion. They pause when the page is hidden and remain still when the device requests reduced motion. The middle landscape now carries three painted cultivation complexes on separate mountain summits; they are scenic art and do not open or accept input yet.
+Soft mist and a small bird flock add low-cost ambient motion. They pause while the page is hidden and stay still when reduced motion is enabled. The four mountain sites open detail cards and have matching keyboard-accessible controls.
 
 ## Run locally
 
@@ -11,28 +11,35 @@ npm install
 npm run dev
 ```
 
-Run the production checks and build with:
+Build the app with:
 
 ```sh
 npm run build
-npm run preview
+```
+
+To rebuild the rig from the supplied source image, install Pillow and run:
+
+```sh
+python scripts/rig-landscape.py
 ```
 
 ## Controls
 
 - Drag or swipe horizontally to explore the grounds.
-- The map does not ease, snap, or recenter after release.
-- Its relative position is restored from local browser storage.
-- The map is designed for portrait phone screens and adapts to viewport resizing.
-- Desktop pointers show a grab cursor; the top and bottom safe rails stay visually clear.
-- Sect architecture is integrated into summit rock shelves and does not open or accept input yet.
+- Release leaves the map exactly where the gesture ended.
+- The map position is restored from local browser storage.
+- Tap a mountain site to open its detail card; keyboard users can select the site list.
+- The portrait phone layout respects iOS safe areas and suppresses browser zoom gestures.
 
 ## Landscape layers
 
-- `src/assets/far-ridge.webp` — towering cloud-sea peaks, 0.16 parallax factor.
-- `src/assets/mid-forest.webp` — pine-covered sacred peaks with summit sect architecture, 0.48 parallax factor.
+- `src/assets/landscape-far.webp` — distant peaks and parchment, 0.99 parallax factor.
+- `src/assets/landscape-middle.webp` — floating crags and mid-distance ridges, 0.995 factor.
+- `src/assets/landscape-near.webp` — foreground cliffs and the central massif, 1.00 factor.
+- Four lossless WebP site crops are kept as separate source assets; their live hit zones follow the matching parent layer.
+- `src/assets/landscape-source.jpeg` keeps the original upload for future rig edits.
 
-The transparent PNG source renders are kept beside the WebP runtime copies for future art edits. The two active WebP layers total about 0.5 MB. The original terrace source remains in `src/assets` but is no longer loaded by the lobby.
+The runtime panorama keeps the source aspect ratio and expands to fill the viewport height on portrait phones.
 
 ## GitHub Pages
 

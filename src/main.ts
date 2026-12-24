@@ -1,10 +1,13 @@
 import Phaser from "phaser";
-import farRidgeUrl from "./assets/far-ridge.webp";
-import midForestUrl from "./assets/mid-forest.webp";
+import farRidgeUrl from "./assets/landscape-far.webp";
+import midForestUrl from "./assets/landscape-middle.webp";
+import nearRidgeUrl from "./assets/landscape-near.webp";
 import "./style.css";
 
-const savedPanKey = "cloud-veil-lobby-pan-v1";
-const landscapeRatio = 3;
+const savedPanKey = "cloud-veil-lobby-pan-v2";
+const landscapeWidth = 8000;
+const landscapeHeight = 3428;
+const landscapeRatio = landscapeWidth / landscapeHeight;
 
 type ParallaxLayer = {
   image: Phaser.GameObjects.Image;
@@ -21,6 +24,77 @@ type AmbientCloud = {
   speed: number;
   drift: number;
 };
+
+type StructureLayer = "middle" | "near";
+
+type StructureDefinition = {
+  id: string;
+  title: string;
+  description: string;
+  layer: StructureLayer;
+  sourceX: number;
+  sourceY: number;
+  sourceWidth: number;
+  sourceHeight: number;
+  hitArea: { x: number; y: number; width: number; height: number };
+  factor: number;
+};
+
+type StructureSite = {
+  zone: Phaser.GameObjects.Zone;
+  definition: StructureDefinition;
+};
+
+const structureDefinitions: readonly StructureDefinition[] = [
+  {
+    id: "windward-hall",
+    title: "Windward Hall",
+    description: "A ridge hall watches the western approach through the cloud sea. Its sect functions will be opened in a later stage.",
+    layer: "near",
+    sourceX: 0,
+    sourceY: 1040,
+    sourceWidth: 1550,
+    sourceHeight: 1340,
+    hitArea: { x: 0.08, y: 0.12, width: 0.68, height: 0.58 },
+    factor: 1,
+  },
+  {
+    id: "cloudstep-pavilion",
+    title: "Cloudstep Pavilion",
+    description: "This pavilion rests on a floating crag above the lower sect grounds. Its cultivation features are still being prepared.",
+    layer: "middle",
+    sourceX: 1710,
+    sourceY: 620,
+    sourceWidth: 810,
+    sourceHeight: 1050,
+    hitArea: { x: 0.14, y: 0.08, width: 0.7, height: 0.56 },
+    factor: 0.995,
+  },
+  {
+    id: "central-sect-palace",
+    title: "Cloud Veil Palace",
+    description: "The main palace crowns the central massif, linked to the lower halls by carved stone terraces. Its sect systems are still being prepared.",
+    layer: "near",
+    sourceX: 2520,
+    sourceY: 840,
+    sourceWidth: 2940,
+    sourceHeight: 1920,
+    hitArea: { x: 0.12, y: 0.16, width: 0.76, height: 0.62 },
+    factor: 1,
+  },
+  {
+    id: "azure-peak-shrine",
+    title: "Azure Peak Shrine",
+    description: "A solitary shrine overlooks a waterfall cut into the blue-gray cliffs. Its site features are not open yet.",
+    layer: "middle",
+    sourceX: 7000,
+    sourceY: 850,
+    sourceWidth: 1000,
+    sourceHeight: 1350,
+    hitArea: { x: 0.28, y: 0.1, width: 0.64, height: 0.48 },
+    factor: 0.995,
+  },
+];
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
@@ -58,12 +132,12 @@ function createCloudTexture(scene: Phaser.Scene): void {
     context.restore();
   };
 
-  drawSoftBlob(256, 126, 224, 82, "rgba(59, 102, 112, 0.11)", "rgba(75, 121, 128, 0.04)");
-  drawSoftBlob(236, 88, 182, 58, "rgba(250, 242, 218, 0.27)", "rgba(232, 242, 234, 0.13)");
-  drawSoftBlob(97, 113, 90, 67, "rgba(237, 246, 239, 0.31)", "rgba(209, 231, 232, 0.16)");
-  drawSoftBlob(184, 91, 94, 72, "rgba(244, 247, 236, 0.32)", "rgba(214, 234, 233, 0.17)");
-  drawSoftBlob(292, 103, 100, 72, "rgba(240, 247, 239, 0.29)", "rgba(208, 229, 231, 0.15)");
-  drawSoftBlob(405, 119, 84, 62, "rgba(233, 244, 239, 0.25)", "rgba(203, 225, 228, 0.13)");
+  drawSoftBlob(256, 126, 224, 82, "rgba(103, 105, 101, 0.08)", "rgba(125, 126, 119, 0.03)");
+  drawSoftBlob(236, 88, 182, 58, "rgba(250, 246, 232, 0.27)", "rgba(238, 233, 219, 0.13)");
+  drawSoftBlob(97, 113, 90, 67, "rgba(247, 243, 230, 0.29)", "rgba(222, 220, 207, 0.15)");
+  drawSoftBlob(184, 91, 94, 72, "rgba(249, 246, 235, 0.30)", "rgba(225, 222, 209, 0.16)");
+  drawSoftBlob(292, 103, 100, 72, "rgba(245, 242, 229, 0.28)", "rgba(222, 220, 207, 0.14)");
+  drawSoftBlob(405, 119, 84, 62, "rgba(240, 237, 223, 0.24)", "rgba(216, 214, 201, 0.12)");
   texture.refresh();
 }
 
@@ -90,14 +164,27 @@ function savePan(value: number): void {
 class LobbyScene extends Phaser.Scene {
   private readonly layers: ParallaxLayer[] = [];
   private readonly clouds: AmbientCloud[] = [];
+  private readonly structureSites: StructureSite[] = [];
+  private accessibleStructureButtons: HTMLButtonElement[] = [];
   private panRatio = readSavedPan();
   private pan = 0;
   private maxPan = 0;
+  private alignmentPan = 0;
+  private worldWidth = 0;
+  private worldHeight = 0;
   private dragStartX = 0;
+  private dragStartY = 0;
   private panAtDragStart = 0;
+  private activePointerId: number | null = null;
   private isDragging = false;
   private didMove = false;
+  private gestureCancelled = false;
   private hint: HTMLElement | null = null;
+  private gameSurface: HTMLElement | null = null;
+  private structurePanel: HTMLElement | null = null;
+  private structurePanelTitle: HTMLElement | null = null;
+  private structurePanelDescription: HTMLElement | null = null;
+  private structureCloseButton: HTMLButtonElement | null = null;
   private birdFlock: Phaser.GameObjects.Container | null = null;
   private ambientTime = 0;
   private reduceMotion = false;
@@ -113,17 +200,41 @@ class LobbyScene extends Phaser.Scene {
   preload(): void {
     this.load.image("far-ridge", farRidgeUrl);
     this.load.image("mid-forest", midForestUrl);
+    this.load.image("near-ridge", nearRidgeUrl);
   }
 
   create(): void {
     createCloudTexture(this);
     this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const farRidge = this.add.image(0, 0, "far-ridge").setOrigin(0, 1);
-    this.layers.push({ image: farRidge, factor: 0.16 });
+    this.gameSurface = document.querySelector<HTMLElement>("#game");
+    this.structurePanel = document.querySelector<HTMLElement>("#structure-panel");
+    this.structurePanelTitle = document.querySelector<HTMLElement>("#structure-panel-title");
+    this.structurePanelDescription = document.querySelector<HTMLElement>("#structure-panel-description");
+    this.structureCloseButton = document.querySelector<HTMLButtonElement>("#structure-panel-close");
+    if (!this.gameSurface || !this.structurePanel || !this.structurePanelTitle || !this.structurePanelDescription || !this.structureCloseButton) {
+      throw new Error("The structure detail controls are missing from the lobby.");
+    }
+    this.accessibleStructureButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-structure-id]"));
+    if (this.accessibleStructureButtons.length !== structureDefinitions.length) {
+      throw new Error("The accessible structure list does not match the mountain sites.");
+    }
+    this.structureCloseButton.addEventListener("click", this.closeStructurePanel);
+    for (const button of this.accessibleStructureButtons) {
+      button.addEventListener("click", this.openStructureFromButton);
+    }
+    document.addEventListener("keydown", this.handleStructureKeydown);
 
-    const midForest = this.add.image(0, 0, "mid-forest").setOrigin(0, 1);
-    this.layers.push({ image: midForest, factor: 0.48 });
+    const farRidge = this.add.image(0, 0, "far-ridge").setOrigin(0, 1).setDepth(0);
+    this.layers.push({ image: farRidge, factor: 0.99 });
+
+    const midForest = this.add.image(0, 0, "mid-forest").setOrigin(0, 1).setDepth(2);
+    this.layers.push({ image: midForest, factor: 0.995 });
+    this.createStructureSites("middle", 3);
+
+    const nearRidge = this.add.image(0, 0, "near-ridge").setOrigin(0, 1).setDepth(4);
+    this.layers.push({ image: nearRidge, factor: 1 });
+    this.createStructureSites("near", 5);
 
     this.createClouds();
     this.createBirdFlock();
@@ -142,6 +253,7 @@ class LobbyScene extends Phaser.Scene {
       window.visualViewport?.removeEventListener("resize", this.layoutLayers);
       window.removeEventListener("resize", this.layoutLayers);
       window.removeEventListener("pagehide", this.persistPan);
+      this.detachStructureUi();
       savePan(this.panRatio);
     });
 
@@ -150,10 +262,15 @@ class LobbyScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     for (const layer of this.layers) {
-      layer.image.setX(-this.pan * layer.factor);
+      layer.image.setX(this.layerOffset(layer.factor));
     }
 
     const width = this.scale.width;
+    for (const site of this.structureSites) {
+      const worldX = this.worldWidth * site.definition.sourceX / landscapeWidth;
+      site.zone.setX(worldX + this.layerOffset(site.definition.factor));
+    }
+
     if (this.reduceMotion || document.visibilityState === "hidden") return;
 
     this.ambientTime += clamp(delta, 0, 50);
@@ -201,7 +318,7 @@ class LobbyScene extends Phaser.Scene {
 
     for (const bird of birds) {
       const wings = this.add.graphics().setPosition(bird.x, bird.y).setAlpha(bird.alpha);
-      wings.lineStyle(1.7, 0x31535a, 0.82);
+      wings.lineStyle(1.7, 0x55574e, 0.78);
       wings.beginPath();
       wings.moveTo(-8, 1);
       wings.lineTo(-3, -2.5);
@@ -213,6 +330,72 @@ class LobbyScene extends Phaser.Scene {
     }
 
     this.birdFlock = flock;
+  }
+
+  private createStructureSites(layer: StructureLayer, depth: number): void {
+    for (const definition of structureDefinitions) {
+      if (definition.layer !== layer) continue;
+
+      const zone = this.add.zone(0, 0, definition.sourceWidth, definition.sourceHeight).setOrigin(0, 1).setDepth(depth);
+      const hitArea = new Phaser.Geom.Rectangle(
+        definition.sourceWidth * definition.hitArea.x,
+        definition.sourceHeight * definition.hitArea.y,
+        definition.sourceWidth * definition.hitArea.width,
+        definition.sourceHeight * definition.hitArea.height,
+      );
+      zone.setInteractive({
+        hitArea,
+        hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+        useHandCursor: true,
+      });
+      zone.on("pointerup", () => {
+        if (this.didMove || this.gestureCancelled) return;
+        this.showStructure(definition);
+      });
+      zone.on("pointerover", () => this.gameSurface?.classList.add("is-site-hovered"));
+      zone.on("pointerout", () => this.gameSurface?.classList.remove("is-site-hovered"));
+      this.structureSites.push({ zone, definition });
+    }
+  }
+
+  private showStructure(definition: StructureDefinition): void {
+    if (!this.structurePanel || !this.structurePanelTitle || !this.structurePanelDescription || !this.structureCloseButton) return;
+
+    this.structurePanelTitle.textContent = definition.title;
+    this.structurePanelDescription.textContent = definition.description;
+    this.structurePanel.hidden = false;
+    this.structureCloseButton.focus({ preventScroll: true });
+  }
+
+  private openStructureFromButton = (event: MouseEvent): void => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const definition = structureDefinitions.find((site) => site.id === button.dataset.structureId);
+    if (definition) this.showStructure(definition);
+  };
+
+  private closeStructurePanel = (): void => {
+    if (!this.structurePanel) return;
+    this.structurePanel.hidden = true;
+    this.gameSurface?.focus({ preventScroll: true });
+  };
+
+  private handleStructureKeydown = (event: KeyboardEvent): void => {
+    if (event.key === "Escape" && this.structurePanel && !this.structurePanel.hidden) {
+      this.closeStructurePanel();
+    }
+  };
+
+  private detachStructureUi(): void {
+    this.structureCloseButton?.removeEventListener("click", this.closeStructurePanel);
+    for (const button of this.accessibleStructureButtons) {
+      button.removeEventListener("click", this.openStructureFromButton);
+    }
+    document.removeEventListener("keydown", this.handleStructureKeydown);
+    this.gameSurface?.classList.remove("is-site-hovered");
+  }
+
+  private layerOffset(factor: number): number {
+    return -this.alignmentPan - (this.pan - this.alignmentPan) * factor;
   }
 
   private layoutAmbient(width: number, height: number): void {
@@ -229,45 +412,72 @@ class LobbyScene extends Phaser.Scene {
   private layoutLayers = (): void => {
     const width = this.scale.width;
     const height = this.scale.height;
-    if (width <= 0 || height <= 0 || this.layers.length !== 2) return;
+    if (width <= 0 || height <= 0 || this.layers.length !== 3) return;
 
-    const worldWidth = width * 3.6;
-    const worldHeight = worldWidth / landscapeRatio;
-    this.maxPan = Math.max(0, worldWidth - width);
+    this.worldWidth = Math.max(width * 3.6, height * landscapeRatio);
+    this.worldHeight = this.worldWidth / landscapeRatio;
+    this.maxPan = Math.max(0, this.worldWidth - width);
     this.pan = this.panRatio * this.maxPan;
+    this.alignmentPan = this.pan;
 
     for (const layer of this.layers) {
-      layer.image.setDisplaySize(worldWidth, worldHeight);
-      layer.image.setY(height);
+      layer.image
+        .setDisplaySize(this.worldWidth, this.worldHeight)
+        .setPosition(this.layerOffset(layer.factor), height);
+    }
+
+    for (const site of this.structureSites) {
+      const leftRatio = site.definition.sourceX / landscapeWidth;
+      const topRatio = site.definition.sourceY / landscapeHeight;
+      const widthRatio = site.definition.sourceWidth / landscapeWidth;
+      const heightRatio = site.definition.sourceHeight / landscapeHeight;
+      site.zone
+        .setDisplaySize(this.worldWidth * widthRatio, this.worldHeight * heightRatio)
+        .setPosition(
+          this.worldWidth * leftRatio + this.layerOffset(site.definition.factor),
+          height - this.worldHeight + this.worldHeight * (topRatio + heightRatio),
+        );
     }
 
     this.layoutAmbient(width, height);
   }
 
   private beginDrag(pointer: Phaser.Input.Pointer): void {
-    this.isDragging = true;
+    if (this.activePointerId !== null) return;
+    this.activePointerId = pointer.id;
+    this.isDragging = false;
     this.didMove = false;
+    this.gestureCancelled = false;
     this.dragStartX = pointer.x;
+    this.dragStartY = pointer.y;
     this.panAtDragStart = this.pan;
   }
 
   private moveDrag(pointer: Phaser.Input.Pointer): void {
-    if (!this.isDragging || !pointer.isDown) return;
+    if (this.activePointerId !== pointer.id || !pointer.isDown || this.gestureCancelled) return;
 
-    const delta = pointer.x - this.dragStartX;
-    this.pan = clamp(this.panAtDragStart - delta, 0, this.maxPan);
-    this.panRatio = this.maxPan > 0 ? this.pan / this.maxPan : 0;
-
-    if (!this.didMove && Math.abs(delta) > 5) {
+    const deltaX = pointer.x - this.dragStartX;
+    const deltaY = pointer.y - this.dragStartY;
+    if (!this.isDragging) {
+      if (Math.hypot(deltaX, deltaY) < 8) return;
       this.didMove = true;
+      if (Math.abs(deltaX) <= Math.abs(deltaY)) {
+        this.gestureCancelled = true;
+        return;
+      }
+      this.isDragging = true;
       this.hint?.classList.add("is-hidden");
     }
+
+    this.pan = clamp(this.panAtDragStart - deltaX, 0, this.maxPan);
+    this.panRatio = this.maxPan > 0 ? this.pan / this.maxPan : 0;
   }
 
-  private endDrag(): void {
-    if (!this.isDragging) return;
+  private endDrag(pointer: Phaser.Input.Pointer): void {
+    if (this.activePointerId !== pointer.id) return;
+    if (this.isDragging) savePan(this.panRatio);
     this.isDragging = false;
-    savePan(this.panRatio);
+    this.activePointerId = null;
   }
 
   private persistPan = (): void => {
