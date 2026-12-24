@@ -8,6 +8,8 @@ const savedPanKey = "cloud-veil-lobby-pan-v2";
 const landscapeWidth = 8000;
 const landscapeHeight = 3428;
 const landscapeRatio = landscapeWidth / landscapeHeight;
+let loadingFailed = false;
+let lobbyReady = false;
 
 type ParallaxLayer = {
   image: Phaser.GameObjects.Image;
@@ -198,12 +200,35 @@ class LobbyScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.on(Phaser.Loader.Events.PROGRESS, this.updateLoadingProgress, this);
+    this.load.once(Phaser.Loader.Events.COMPLETE, this.finishAssetLoading, this);
+    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, this.handleAssetLoadError, this);
     this.load.image("far-ridge", farRidgeUrl);
     this.load.image("mid-forest", midForestUrl);
     this.load.image("near-ridge", nearRidgeUrl);
   }
 
+  private updateLoadingProgress(progress: number): void {
+    setAssetLoadingProgress(progress);
+  }
+
+  private finishAssetLoading(): void {
+    if (this.hasAssetLoadError) return;
+    setAssetLoadingProgress(1);
+    const message = document.querySelector<HTMLElement>("#asset-loading-message");
+    if (message) message.textContent = "Mountain layers ready";
+  }
+
+  private hasAssetLoadError = false;
+
+  private handleAssetLoadError(): void {
+    this.hasAssetLoadError = true;
+    showAssetLoadingError();
+  }
+
   create(): void {
+    if (this.hasAssetLoadError || loadingFailed) return;
+
     createCloudTexture(this);
     this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -258,6 +283,8 @@ class LobbyScene extends Phaser.Scene {
     });
 
     this.layoutLayers();
+    lobbyReady = true;
+    hideAssetLoading();
   }
 
   update(_time: number, delta: number): void {
@@ -508,34 +535,94 @@ document.addEventListener("visibilitychange", () => {
 
 let activeScene: LobbyScene | null = null;
 
+function setAssetLoadingProgress(progress: number): void {
+  if (loadingFailed) return;
+
+  const percent = Math.round(clamp(progress, 0, 1) * 100);
+  const progressBar = document.querySelector<HTMLElement>("#asset-loading-progress");
+  const fill = document.querySelector<HTMLElement>("#asset-loading-fill");
+  const percentLabel = document.querySelector<HTMLElement>("#asset-loading-percent");
+
+  progressBar?.setAttribute("aria-valuenow", String(percent));
+  progressBar?.removeAttribute("aria-valuetext");
+  if (fill) fill.style.transform = `scaleX(${percent / 100})`;
+  if (percentLabel) percentLabel.textContent = `${percent}%`;
+}
+
+function showAssetLoadingError(): void {
+  loadingFailed = true;
+  const overlay = document.querySelector<HTMLElement>("#asset-loading");
+  const message = document.querySelector<HTMLElement>("#asset-loading-message");
+  const progressBar = document.querySelector<HTMLElement>("#asset-loading-progress");
+  const percentLabel = document.querySelector<HTMLElement>("#asset-loading-percent");
+  const retryButton = document.querySelector<HTMLButtonElement>("#asset-loading-retry");
+
+  if (overlay) {
+    overlay.hidden = false;
+    overlay.classList.remove("is-ready");
+    overlay.removeAttribute("aria-hidden");
+  }
+  if (message) message.textContent = "The mountain scene could not load. Check your connection and retry.";
+  progressBar?.setAttribute("aria-valuetext", "Loading failed");
+  if (percentLabel) percentLabel.textContent = "LOAD INTERRUPTED";
+  if (retryButton) retryButton.hidden = false;
+}
+
+function hideAssetLoading(): void {
+  const overlay = document.querySelector<HTMLElement>("#asset-loading");
+  if (!overlay) return;
+
+  overlay.classList.add("is-ready");
+  overlay.setAttribute("aria-hidden", "true");
+  window.setTimeout(() => {
+    overlay.hidden = true;
+  }, 240);
+}
+
+document.querySelector<HTMLButtonElement>("#asset-loading-retry")?.addEventListener("click", () => {
+  window.location.reload();
+});
+
+window.addEventListener("error", () => {
+  if (!lobbyReady) showAssetLoadingError();
+});
+window.addEventListener("unhandledrejection", () => {
+  if (!lobbyReady) showAssetLoadingError();
+});
+
 function readPanRatioFromScene(): number {
   return activeScene?.panRatioForPersistence ?? 0.28;
 }
 
-const container = document.querySelector<HTMLElement>("#game");
-if (!container) throw new Error("The game surface element is missing.");
+try {
+  const container = document.querySelector<HTMLElement>("#game");
+  if (!container) throw new Error("The game surface element is missing.");
 
-activeScene = new LobbyScene();
+  activeScene = new LobbyScene();
 
-new Phaser.Game({
-  type: Phaser.AUTO,
-  parent: container,
-  transparent: true,
-  scene: [activeScene],
-  scale: {
-    mode: Phaser.Scale.RESIZE,
-    width: window.innerWidth,
-    height: window.innerHeight,
-  },
-  input: {
-    activePointers: 1,
-    touch: true,
-    mouse: true,
-    keyboard: false,
-  },
-  render: {
-    antialias: true,
-    roundPixels: false,
-    powerPreference: "high-performance",
-  },
-});
+  new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: container,
+    transparent: true,
+    scene: [activeScene],
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      width: window.innerWidth,
+      height: window.innerHeight,
+    },
+    input: {
+      activePointers: 1,
+      touch: true,
+      mouse: true,
+      keyboard: false,
+    },
+    render: {
+      antialias: true,
+      roundPixels: false,
+      powerPreference: "high-performance",
+    },
+  });
+} catch (error) {
+  showAssetLoadingError();
+  console.error("Lobby startup failed.", error);
+}
