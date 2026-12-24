@@ -215,7 +215,7 @@ body {
   position: absolute;
   z-index: 2;
   right: max(24px, calc(env(safe-area-inset-right, 0px) + 24px));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 62px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 98px);
   margin: 0;
   color: rgba(49, 63, 53, 0.84);
   font-family: ui-sans-serif, system-ui, sans-serif;
@@ -339,6 +339,43 @@ body {
   background: linear-gradient(0deg, rgba(227, 221, 207, 0.32), rgba(227, 221, 207, 0));
 }
 
+.screen-brush,
+.screen-plaque {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.screen-brush {
+  left: 50%;
+  width: min(620px, calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px));
+  max-width: 620px;
+  height: clamp(64px, 9vh, 84px);
+  height: clamp(64px, 9dvh, 84px);
+  transform: translateX(-50%);
+  object-fit: fill;
+}
+
+.screen-brush--top {
+  top: max(0px, calc(env(safe-area-inset-top, 0px) - 18px));
+}
+
+.screen-brush--bottom {
+  bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) - 14px));
+}
+
+.screen-plaque {
+  top: 26%;
+  left: 66%;
+  width: 108px;
+  height: 26px;
+  transform: translate(-50%, -50%) rotate(90deg);
+  object-fit: fill;
+}
+
 .screen-reader-only {
   position: absolute;
   width: 1px;
@@ -389,8 +426,19 @@ body {
     top: calc(env(safe-area-inset-top, 0px) + 52px);
   }
 
+  .screen-brush {
+    height: 58px;
+  }
+
+  .screen-plaque {
+    top: 30%;
+    left: 66%;
+    width: 84px;
+    height: 22px;
+  }
+
   .swipe-hint {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 94px);
   }
 }
 
