@@ -14,4 +14,4 @@ Run `python scripts/rig-landscape.py` to build the runtime assets. The script do
 | `central-sect-palace.webp` | Main sect palace crop | 1.00 |
 | `azure-peak-shrine.webp` | Shrine on the blue-gray peak | 0.995 |
 
-The source art is composed as one landscape rather than separate production layers. The cutouts preserve its pixels and use broad masks so the original image assembles exactly at rest; the parallax separates those existing groups during a swipe.
+The source art is composed as one landscape rather than separate production layers. Its resized cutouts use broad antialiased masks so the original composition stays visually intact at rest; the parallax separates those existing groups during a swipe.

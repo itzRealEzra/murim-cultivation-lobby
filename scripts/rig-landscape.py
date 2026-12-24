@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build pixel-preserving parallax cutouts from the supplied landscape."""
+"""Build source-derived parallax cutouts without redrawing the landscape."""
 
 from pathlib import Path
 

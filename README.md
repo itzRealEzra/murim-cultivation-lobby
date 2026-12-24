@@ -1,6 +1,6 @@
 # Cloud Veil Sect lobby
 
-A phone-first HTML5 lobby built with Phaser 4 and TypeScript. It uses the supplied 8000 × 3428 landscape as the source for three pixel-preserving depth layers, with four tap targets registered over the painted structures. The map responds directly to horizontal swipes, never eases or snaps after release, and restores its position from local storage.
+A phone-first HTML5 lobby built with Phaser 4 and TypeScript. It uses the supplied 8000 × 3428 landscape as the source for three depth layers, with four tap targets registered over the painted structures. The map responds directly to horizontal swipes, never eases or snaps after release, and restores its position from local storage.
 
 Soft mist and a small bird flock add low-cost ambient motion. They pause while the page is hidden and stay still when reduced motion is enabled. The four mountain sites open detail cards and have matching keyboard-accessible controls.
 
