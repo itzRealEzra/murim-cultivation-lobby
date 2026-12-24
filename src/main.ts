@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import farRidgeUrl from "./assets/landscape-far.webp";
 import midForestUrl from "./assets/landscape-middle.webp";
 import nearRidgeUrl from "./assets/landscape-near.webp";
+import plaqueUrl from "../bar.png";
 import "./style.css";
 
 const savedPanKey = "cloud-veil-lobby-pan-v2";
@@ -188,6 +189,7 @@ class LobbyScene extends Phaser.Scene {
   private structurePanelDescription: HTMLElement | null = null;
   private structureCloseButton: HTMLButtonElement | null = null;
   private birdFlock: Phaser.GameObjects.Container | null = null;
+  private peakPlaque: Phaser.GameObjects.Image | null = null;
   private ambientTime = 0;
   private reduceMotion = false;
 
@@ -206,6 +208,7 @@ class LobbyScene extends Phaser.Scene {
     this.load.image("far-ridge", farRidgeUrl);
     this.load.image("mid-forest", midForestUrl);
     this.load.image("near-ridge", nearRidgeUrl);
+    this.load.image("peak-plaque", plaqueUrl);
   }
 
   private updateLoadingProgress(progress: number): void {
@@ -260,6 +263,10 @@ class LobbyScene extends Phaser.Scene {
     const nearRidge = this.add.image(0, 0, "near-ridge").setOrigin(0, 1).setDepth(4);
     this.layers.push({ image: nearRidge, factor: 1 });
     this.createStructureSites("near", 5);
+    this.peakPlaque = this.add.image(0, 0, "peak-plaque")
+      .setDisplaySize(108, 26)
+      .setAngle(90)
+      .setDepth(6);
 
     this.createClouds();
     this.createBirdFlock();
@@ -297,6 +304,7 @@ class LobbyScene extends Phaser.Scene {
       const worldX = this.worldWidth * site.definition.sourceX / landscapeWidth;
       site.zone.setX(worldX + this.layerOffset(site.definition.factor));
     }
+    this.positionPeakPlaque();
 
     if (this.reduceMotion || document.visibilityState === "hidden") return;
 
@@ -425,6 +433,17 @@ class LobbyScene extends Phaser.Scene {
     return -this.alignmentPan - (this.pan - this.alignmentPan) * factor;
   }
 
+  private positionPeakPlaque(): void {
+    if (!this.peakPlaque || this.worldWidth <= 0 || this.worldHeight <= 0) return;
+
+    const sourceX = 2780;
+    const sourceY = 900;
+    this.peakPlaque.setPosition(
+      this.worldWidth * sourceX / landscapeWidth + this.layerOffset(1),
+      this.scale.height - this.worldHeight + this.worldHeight * sourceY / landscapeHeight,
+    );
+  }
+
   private layoutAmbient(width: number, height: number): void {
     for (const cloud of this.clouds) {
       const cloudWidth = width * cloud.widthRatio;
@@ -465,6 +484,8 @@ class LobbyScene extends Phaser.Scene {
           height - this.worldHeight + this.worldHeight * (topRatio + heightRatio),
         );
     }
+
+    this.positionPeakPlaque();
 
     this.layoutAmbient(width, height);
   }

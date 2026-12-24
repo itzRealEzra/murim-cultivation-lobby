@@ -339,8 +339,7 @@ body {
   background: linear-gradient(0deg, rgba(227, 221, 207, 0.32), rgba(227, 221, 207, 0));
 }
 
-.screen-brush,
-.screen-plaque {
+.screen-brush {
   position: fixed;
   z-index: 3;
   display: block;
@@ -363,17 +362,6 @@ body {
 
 .screen-brush--bottom {
   bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - 34px));
-}
-
-.screen-plaque {
-  top: 26vh;
-  top: 26svh;
-  left: 66vw;
-  left: 66svw;
-  width: 108px;
-  height: 26px;
-  transform: translate(-50%, -50%) rotate(90deg);
-  object-fit: fill;
 }
 
 .screen-reader-only {
@@ -437,14 +425,6 @@ body {
   .screen-brush {
     height: 36px;
     object-fit: cover;
-  }
-
-  .screen-plaque {
-    top: 30vh;
-    top: 30svh;
-    left: 66svw;
-    width: 84px;
-    height: 22px;
   }
 
   .swipe-hint {
