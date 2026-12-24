@@ -187,26 +187,16 @@ body {
 .realm-caption {
   position: absolute;
   z-index: 2;
-  top: clamp(96px, 15vh, 154px);
-  top: clamp(96px, 15dvh, 154px);
+  top: clamp(116px, 17.5vh, 176px);
+  top: clamp(116px, 17.5dvh, 176px);
   left: max(26px, calc(env(safe-area-inset-left, 0px) + 26px));
   pointer-events: none;
   color: rgba(42, 54, 47, 0.94);
   text-shadow: 0 1px 12px rgba(247, 242, 228, 0.72);
 }
 
-.realm-kicker {
-  display: block;
-  margin-left: 2px;
-  color: rgba(65, 80, 68, 0.76);
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.29em;
-}
-
 .realm-caption h1 {
-  margin: 12px 0 0;
+  margin: 0;
   font-size: clamp(28px, 7.2vw, 42px);
   font-weight: 400;
   letter-spacing: 0.045em;
